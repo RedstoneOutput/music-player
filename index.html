@@ -1,0 +1,196 @@
+<div id="music-container" class="player-wrap">
+  <div class="info">
+    <span id="title">Background Track</span>
+    <div class="progress-container" id="progress-container">
+      <div class="progress" id="progress"></div>
+    </div>
+  </div>
+
+  <audio src="" id="audio"></audio>
+
+  <div class="controls">
+    <button id="prev" class="action-btn">
+      <span>⏮</span>
+    </button>
+    <button id="play" class="action-btn">
+      <span id="play-icon">▶</span>
+    </button>
+    <button id="next" class="action-btn">
+      <span>⏭</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .player-wrap {
+    background: #1a1a1a;
+    border-radius: 12px;
+    display: flex;
+    padding: 15px 25px;
+    position: relative;
+    align-items: center;
+    width: 320px;
+    font-family: sans-serif;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .info {
+    flex-grow: 1;
+    margin-right: 20px;
+  }
+
+  #title {
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+
+  .progress-container {
+    background: #333;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 10px 0;
+    height: 4px;
+    width: 100%;
+  }
+
+  .progress {
+    background-color: #1db954;
+    border-radius: 5px;
+    height: 100%;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .action-btn {
+    background-color: transparent;
+    border: 0;
+    color: #dfdbdf;
+    font-size: 20px;
+    cursor: pointer;
+    margin: 0 5px;
+  }
+
+  .action-btn:focus {
+    outline: 0;
+  }
+</style>
+
+<script>
+  const songs = [
+    { title: "I was made for lovin' you", url: "https://audio.jukehost.co.uk/0G0CTfl0It1OK4VwfQyzUQvMXM0VuCYw" },
+    { title: "When The Drugs Don't Work", url: "https://audio.jukehost.co.uk/R2AzYhdViUAH7WKhYwddFndPGyuQAlsc" },
+    { title: "Show Me How to Live", url: "https://audio.jukehost.co.uk/8SUOxgFvVRZ9lpWsx1ZcUYFJFnucbj2m" },
+    { title: "Keep The Wolves Away", url: "https://audio.jukehost.co.uk/CzkKYUHii39kV23dVlfx0HTjqHp5sI9B" },
+    { title: "Heaven", url: "https://audio.jukehost.co.uk/HhBGh6qeGWYSgQ2nscXj3d7R5PmzLilU" },
+    { title: "House Again", url: "https://audio.jukehost.co.uk/AxpqaWmEVnnQoNGinYzNgYMWkczlIkdG" },
+    { title: "Dear Slim", url: "https://audio.jukehost.co.uk/xCN3El4ByxlEFosxv76nkTWPDJt00TfT" },
+    { title: "Welcome Home", url: "https://audio.jukehost.co.uk/Bjs67IywZwYLcEKXtc7qXCuNGizS2lSD" },
+    { title: "Fine Again", url: "https://audio.jukehost.co.uk/d2FCyXmbT4sj377MHDiNPCuCMRTd1uKq" },
+    { title: "This Damn Song", url: "https://audio.jukehost.co.uk/FoSXOy28xAOKm9Ns9decjK4gr9CdvPND" }
+  ];
+
+  let songIndex = 0;
+
+  const musicContainer = document.getElementById('music-container');
+  const playBtn = document.getElementById('play');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const audio = document.getElementById('audio');
+  const progress = document.getElementById('progress');
+  const progressContainer = document.getElementById('progress-container');
+  const playIcon = document.getElementById('play-icon');
+  const title = document.getElementById('title');
+
+
+  function formatJumpshareUrl(url) {
+    if (url.includes('jumpshare.com/share/')) {
+      return url.replace('jumpshare.com/share/', 'jumpshare.com/v/') + '.mp3';
+    }
+    return url;
+  }
+
+  function getRandomIndex() {
+    return Math.floor(Math.random() * songs.length);
+  }
+
+  function loadSong(song) {
+    title.innerText = song.title;
+    audio.src = formatJumpshareUrl(song.url);
+  }
+
+
+  songIndex = getRandomIndex();
+  loadSong(songs[songIndex]);
+
+  function playSong() {
+    musicContainer.classList.add('play');
+    playIcon.innerText = '⏸';
+    audio.play();
+  }
+
+  function pauseSong() {
+    musicContainer.classList.remove('play');
+    playIcon.innerText = '▶';
+    audio.pause();
+  }
+
+  function prevSong() {
+    songIndex--;
+    if (songIndex < 0) {
+      songIndex = songs.length - 1;
+    }
+    loadSong(songs[songIndex]);
+    playSong();
+  }
+
+  function nextSong() {
+    songIndex++;
+    if (songIndex > songs.length - 1) {
+      songIndex = 0;
+    }
+    loadSong(songs[songIndex]);
+    playSong();
+  }
+
+  playBtn.addEventListener('click', () => {
+    const isPlaying = musicContainer.classList.contains('play');
+    if (isPlaying) {
+      pauseSong();
+    } else {
+      playSong();
+    }
+  });
+
+  prevBtn.addEventListener('click', prevSong);
+  nextBtn.addEventListener('click', nextSong);
+
+  audio.addEventListener('timeupdate', (e) => {
+    const { duration, currentTime } = e.srcElement;
+    if (duration) {
+      const progressPercent = (currentTime / duration) * 100;
+      progress.style.width = `${progressPercent}%`;
+    }
+  });
+
+  progressContainer.addEventListener('click', (e) => {
+    const width = progressContainer.clientWidth;
+    const clickX = e.offsetX;
+    const duration = audio.duration;
+    audio.currentTime = (clickX / width) * duration;
+  });
+
+  audio.addEventListener('ended', nextSong);
+</script>
